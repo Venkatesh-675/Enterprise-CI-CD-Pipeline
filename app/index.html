@@ -1,57 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Venkatesh | DevOps Dashboard</title>
-<style>
-  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
-  body{background:#0f172a;color:white;padding:20px}
-  .header{background:linear-gradient(90deg,#2563eb,#7c3aed);padding:25px;border-radius:15px;display:flex;justify-content:space-between;align-items:center}
-  .header h1{font-size:28px}
-  .header p{opacity:0.9;margin-top:5px}
-  .live{background:#22c55e;padding:6px 14px;border-radius:20px;font-weight:bold;font-size:14px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;margin-top:20px}
-  .card{background:#1e293b;padding:20px;border-radius:15px;border:1px solid #334155}
-  .card h3{font-size:16px;color:#94a3b8}
-  .card h2{font-size:28px;margin:10px 0}
-  .green{color:#22c55e}.blue{color:#38bdf8}.purple{color:#a78bfa}.orange{color:#fb923c}
-  .pipeline{background:#1e293b;padding:20px;border-radius:15px;margin-top:20px}
-  .step{display:flex;align-items:center;gap:12px;margin:12px 0;background:#0f172a;padding:12px;border-radius:10px}
-  .dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold}
-  .footer{text-align:center;margin-top:20px;color:#94a3b8}
-</style>
-</head>
-<body>
-
-<div class="header">
-  <div>
-    <h1>🚀 Venkatesh - DevOps Dashboard</h1>
-    <p>Enterprise CI/CD Pipeline | AWS EC2 | Jenkins + Docker</p>
-  </div>
-  <div class="live">● LIVE</div>
-</div>
-
-<div class="grid">
-  <div class="card"><h3>JENKINS BUILD</h3><h2 class="green">✅ SUCCESS</h2><p>Automated via Webhook</p></div>
-  <div class="card"><h3>DOCKER</h3><h2 class="blue">🐳 RUNNING</h2><p>Container: my-app</p></div>
-  <div class="card"><h3>DEPLOYMENT</h3><h2 class="purple">⚡ AUTO</h2><p>Git Push → Live in seconds</p></div>
-  <div class="card"><h3>SERVER</h3><h2 class="orange">☁️ AWS EC2</h2><p>Ubuntu | Terraform Ready</p></div>
-</div>
-
-<div class="pipeline">
-  <h2>🔄 CI/CD Pipeline Flow</h2>
-  <div class="step"><div class="dot" style="background:#22c55e">1</div><b>GitHub Push</b> &nbsp; - Code change in main branch</div>
-  <div class="step"><div class="dot" style="background:#2563eb">2</div><b>Jenkins Build</b> &nbsp; - Webhook triggers build automatically</div>
-  <div class="step"><div class="dot" style="background:#7c3aed">3</div><b>Docker Build</b> &nbsp; - New image built from Dockerfile</div>
-  <div class="step"><div class="dot" style="background:#fb923c">4</div><b>Deploy</b> &nbsp; - Container deployed on EC2 Port 80</div>
-</div>
-
-<div class="footer">
-  <p><b>Deployed via Jenkins CI/CD Pipeline 🚀</b></p>
+<html>
+<head><title>Venkatesh DevOps Project</title></head>
+<body style="text-align:center; margin-top:100px; font-family: sans-serif;">
+  <h1>Deployed via Jenkins CI/CD Pipeline 🚀</h1>
   <p>Build: Automated | Deploy: Terraform + Docker</p>
   <p>By Venkatesh - DevOps Engineer</p>
-</div>
-
 </body>
 </html>
