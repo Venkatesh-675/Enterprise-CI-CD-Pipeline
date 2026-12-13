@@ -1,57 +1,148 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Venkatesh | DevOps Dashboard</title>
-<style>
-  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
-  body{background:#0f172a;color:white;padding:20px}
-  .header{background:linear-gradient(90deg,#2563eb,#7c3aed);padding:25px;border-radius:15px;display:flex;justify-content:space-between;align-items:center}
-  .header h1{font-size:28px}
-  .header p{opacity:0.9;margin-top:5px}
-  .live{background:#22c55e;padding:6px 14px;border-radius:20px;font-weight:bold;font-size:14px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;margin-top:20px}
-  .card{background:#1e293b;padding:20px;border-radius:15px;border:1px solid #334155}
-  .card h3{font-size:16px;color:#94a3b8}
-  .card h2{font-size:28px;margin:10px 0}
-  .green{color:#22c55e}.blue{color:#38bdf8}.purple{color:#a78bfa}.orange{color:#fb923c}
-  .pipeline{background:#1e293b;padding:20px;border-radius:15px;margin-top:20px}
-  .step{display:flex;align-items:center;gap:12px;margin:12px 0;background:#0f172a;padding:12px;border-radius:10px}
-  .dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold}
-  .footer{text-align:center;margin-top:20px;color:#94a3b8}
-</style>
-</head>
-<body>
+!DOCTYPE html
+html lang=en
+head
+meta charset=UTF-8meta name=viewport content=width=device-width, initial-scale=1.0
+titleVSRV College - Management Systemtitle
+style
+{margin0;padding0;box-sizingborder-box;font-family'Segoe UI',Arial}
+body{background#f1f5f9;padding15px;color#0f172a}
+.header{backgroundlinear-gradient(90deg,#1e3a8a,#7c3aed);color#fff;padding22px;border-radius14px;text-aligncenter}
+.header h1{font-size30px}.header p{opacity.9}
+.tabs{displayflex;gap10px;margin18px 0;flex-wrapwrap}
+.tab{padding12px 20px;border-radius25px;border0;background#fff;cursorpointer;font-weightbold;box-shadow0 2px 8px #0001}
+.tab.active{background#1e3a8a;color#fff}
+.card{background#fff;padding18px;border-radius14px;margin-bottom15px;box-shadow0 2px 10px #0001}
+h2{margin-bottom12px} h3{margin14px 0 8px}
+input,select{width100%;padding10px;margin6px 0;border1px solid #cbd5e1;border-radius8px}
+button{padding10px 16px;border0;border-radius8px;background#2563eb;color#fff;font-weightbold;cursorpointer;margin4px 2px}
+button.green{background#16a34a} button.red{background#dc2626} button.orange{background#ea580c} button.purple{background#7c3aed}
+table{width100%;border-collapsecollapse;margin-top10px;font-size14px}
+th,td{border1px solid #e2e8f0;padding8px;text-alignleft} th{background#1e293b;color#fff}
+.flex{displaygrid;grid-template-columns1fr 1fr;gap12px} @media(max-width700px){.flex{grid-template-columns1fr}}
+.badge{padding4px 8px;border-radius12px;color#fff;font-size12px}.present{background#16a34a}.absent{background#dc2626}.fail{color#dc2626;font-weightbold}.pass{color#16a34a;font-weightbold}
+.small{color#64748b;font-size13px}
+style
+head
+body
+div class=headerh1🎓 VSRV COLLEGEh1pTeachers & Students Attendance  Marks  Fees Management Systempp class=small style=color#fffDeployed via Jenkins CICD Pipeline 🚀pdiv
 
-<div class="header">
-  <div>
-    <h1>🚀 Venkatesh - DevOps Dashboard</h1>
-    <p>Enterprise CI/CD Pipeline | AWS EC2 | Jenkins + Docker</p>
-  </div>
-  <div class="live">● Live</div>
-</div>
+div class=tabs
+button class=tab active onclick=showTab('teacher',this)👨‍🏫 Teachersbutton
+button class=tab onclick=showTab('student',this)🎓 Studentsbutton
+button class=tab onclick=showTab('dashboard',this)📊 Dashboardbutton
+div
 
-<div class="grid">
-  <div class="card"><h3>Lover boy</h3><h2 class="green">✅ Hemu</h2><p>Automated via Webhook</p></div>
-  <div class="card"><h3>Teacher</h3><h2 class="blue">🐳 Pallu</h2><p>Container: my-app</p></div>
-  <div class="card"><h3>Student</h3><h2 class="purple">⚡ Venky</h2><p>Git Push → Live in seconds</p></div>
-  <div class="card"><h3>Trainer</h3><h2 class="orange">☁️ Nivi</h2><p>Ubuntu | Terraform Ready</p></div>
-</div>
+!-- TEACHERS --
+div id=teacher class=card
+h2👨‍🏫 Teacher Registration - Manual Entryh2
+div class=flex
+div
+input id=tName placeholder=Full Name 
+input id=tAadhar placeholder=Aadhar Card Number 
+input id=tAge type=number placeholder=Age
+input id=tPhone placeholder=Phone Number
+input id=tSalary type=number placeholder=Salary ₹
+input id=tDOJ type=date
+select id=tDeptoption value=ArtsArtsoptionoption value=ScienceScienceoptionoption value=JLJL - Junior Lectureroptionselect
+button class=green onclick=addTeacher()+ Add Teacherbutton
+div
+div
+h3Filter by Departmenth3
+select id=tFilter onchange=renderTeachers()option value=AllAll Departmentsoptionoption value=ArtsArtsoptionoption value=ScienceScienceoptionoption value=JLJLoptionselect
+p class=smallFirst time details enter chesthe chalu. Tharvatha roju Present  Absent matrame click cheyali.p
+p class=smallToday Date b id=todayDatebp
+div
+div
+div id=teacherListdiv
+div
 
-<div class="pipeline">
-  <h2>🔄 CI/CD Pipeline Flow</h2>
-  <div class="step"><div class="dot" style="background:#22c55e">1</div><b>GitHub Push</b> &nbsp; - Code change in main branch</div>
-  <div class="step"><div class="dot" style="background:#2563eb">2</div><b>Jenkins Build</b> &nbsp; - Webhook triggers build automatically</div>
-  <div class="step"><div class="dot" style="background:#7c3aed">3</div><b>Docker Build</b> &nbsp; - New image built from Dockerfile</div>
-  <div class="step"><div class="dot" style="background:#fb923c">4</div><b>Deploy</b> &nbsp; - Container deployed on EC2 Port 80</div>
-</div>
+!-- STUDENTS --
+div id=student class=card style=displaynone
+h2🎓 Student Enrolment - One Timeh2
+div class=flex
+div
+input id=sName placeholder=Full Name 
+input id=sFather placeholder=Father Name
+input id=sMother placeholder=Mother Name
+input id=sAadhar placeholder=Aadhar Card Number 
+input id=sPhone placeholder=Father  Mother  Guardian Phone 
+input id=sFeesTotal type=number placeholder=Total Fees ₹
+select id=sDeptoptionCSEoptionoptionMPCoptionoptionBIPCoptionoptionMECoptionoptionHECoptionselect
+button class=green onclick=addStudent()+ Enroll Studentbutton
+div
+div
+h3Department Filterh3
+select id=sFilter onchange=renderStudents()option value=AllAll DepartmentsoptionoptionCSEoptionoptionMPCoptionoptionBIPCoptionoptionMECoptionoptionHECoptionselect
+p class=smallEnroll ayyaka student aa department lo add avthadu. Tharvatha Attendance, Marks, Fees anni akkade manage cheyochu.p
+div
+div
+div id=studentListdiv
+div
 
-<div class="footer">
-  <p><b>Deployed via Jenkins CI/CD Pipeline 🚀</b></p>
-  <p>Build: Automated | Deploy: Jenkins + Docker</p>
-  <p>By Venkatesh - DevOps Engineer</p>
-</div>
+!-- DASHBOARD --
+div id=dashboard class=card style=displaynone
+h2📊 College Dashboardh2
+div id=dashDatadiv
+button onclick=exportData()⬇ Download Backup (JSON)button
+button class=red onclick=clearAll()🗑 Clear All Databutton
+div
 
-</body>
-</html>
+script
+let teachers=JSON.parse(localStorage.getItem('vsrv_teachers')'[]');
+let students=JSON.parse(localStorage.getItem('vsrv_students')'[]');
+document.getElementById('todayDate').innerText=new Date().toLocaleDateString('en-IN');
+function save(){localStorage.setItem('vsrv_teachers',JSON.stringify(teachers));localStorage.setItem('vsrv_students',JSON.stringify(students));}
+function showTab(id,btn){document.querySelectorAll('.tab').forEach(b=b.classList.remove('active'));btn.classList.add('active');['teacher','student','dashboard'].forEach(x=document.getElementById(x).style.display=x===id'block''none');if(id==='dashboard')renderDash();}
+
+ TEACHERS
+function addTeacher(){
+let t={idDate.now(),nameval('tName'),aadharval('tAadhar'),ageval('tAge'),phoneval('tPhone'),salaryval('tSalary'),dojval('tDOJ'),deptval('tDept'),present0,absent0,att{}};
+if(!t.name!t.aadhar)return alert('Name & Aadhar mandatory');
+teachers.push(t);save();renderTeachers();alert('Teacher Added '+t.name);
+}
+function markTeacher(id,type){let t=teachers.find(x=x.id===id);let today=new Date().toISOString().slice(0,10);if(t.att[today])return alert('Already marked today');t.att[today]=type;if(type==='Present')t.present++;else t.absent++;save();renderTeachers();}
+function renderTeachers(){
+let f=document.getElementById('tFilter').value;let list=teachers.filter(t=f==='All't.dept===f);
+let h='h3Teachers List - '+f+' ('+list.length+')h3tabletrthNameththAadharththAgeththPhoneththSalaryththDOJththDeptththPresentththAbsentththTodaythtr';
+list.forEach(t={h+=`trtdb${t.name}btdtd${t.aadhar}tdtd${t.age}tdtd${t.phone}tdtd₹${t.salary}tdtd${t.doj}tdtd${t.dept}tdtd style=colorgreenb${t.present}btdtd style=colorredb${t.absent}btdtdbutton class=green onclick=markTeacher(${t.id},'Present')Presentbuttonbutton class=red onclick=markTeacher(${t.id},'Absent')Absentbuttontdtr`});
+document.getElementById('teacherList').innerHTML=h+'table';
+}
+
+ STUDENTS
+function addStudent(){
+let s={idDate.now(),nameval('sName'),fatherval('sFather'),motherval('sMother'),aadharval('sAadhar'),phoneval('sPhone'),deptval('sDept'),feesTotalNumber(val('sFeesTotal'))0,feesPaid[],present0,absent0,att{},marks{Telugu0,English0,Maths0,Science0,Social0}};
+if(!s.name!s.aadhar)return alert('Name & Aadhar mandatory');
+students.push(s);save();renderStudents();alert('Student Enrolled '+s.name+' in '+s.dept);
+}
+function markStudent(id,type){let s=students.find(x=x.id===id);let today=new Date().toISOString().slice(0,10);if(s.att[today])return alert('Already marked today');s.att[today]=type;if(type==='Present')s.present++;else s.absent++;save();renderStudents();}
+function saveMarks(id,sub,el){let s=students.find(x=x.id===id);s.marks[sub]=Number(el.value);save();renderStudents();}
+function addFees(id){let amt=Number(prompt('Enter Amount Paid ₹'));if(!amt)return;let s=students.find(x=x.id===id);s.feesPaid.push({amtamt,datenew Date().toLocaleDateString('en-IN')});save();renderStudents();}
+function renderStudents(){
+let f=document.getElementById('sFilter').value;let list=students.filter(s=f==='All's.dept===f);
+let h='h3Students - '+f+' ('+list.length+')h3';
+list.forEach(s={
+let paid=s.feesPaid.reduce((a,b)=a+b.amt,0);let bal=s.feesTotal-paid;
+h+=`div class=card style=border1px solid #e2e8f0b${s.name}b  ${s.dept}  Aadhar ${s.aadhar}  Father ${s.father}  Mother ${s.mother}  Phone ${s.phone}
+brbAttendanceb Present span style=colorgreen${s.present}span  Absent span style=colorred${s.absent}span 
+button class=green onclick=markStudent(${s.id},'Present')Presentbuttonbutton class=red onclick=markStudent(${s.id},'Absent')Absentbutton
+h3📝 Marks (Total 100 Each - Below 27 = FAIL)h3tabletrthSubjectththMarks 100ththResultthtr`;
+['Telugu','English','Maths','Science','Social'].forEach(sub={let m=s.marks[sub]0;let res=m27'FAIL''PASS';let cls=m27'fail''pass';h+=`trtd${sub}tdtdinput type=number max=100 value=${m} onchange=saveMarks(${s.id},'${sub}',this)tdtd class=${cls}${res}tdtr`});
+let total=Object.values(s.marks).reduce((a,b)=a+Number(b),0);
+h+=`tablebTotal ${total}  500b
+h3💰 Feesh3Total ₹${s.feesTotal}  Paid ₹${paid}  Balance b style=color${bal0'red''green'}₹${bal}b button class=orange onclick=addFees(${s.id})+ Add Paymentbuttonbrspan class=small${s.feesPaid.map(p='₹'+p.amt+' on '+p.date).join(' , ')'No Payment Yet'}spandiv`;
+});
+document.getElementById('studentList').innerHTML=h;
+}
+function renderDash(){
+let tp=teachers.reduce((a,t)=a+t.present,0),ta=teachers.reduce((a,t)=a+t.absent,0);
+let sp=students.reduce((a,s)=a+s.present,0),sa=students.reduce((a,s)=a+s.absent,0);
+let feesTotal=students.reduce((a,s)=a+s.feesTotal,0),feesPaid=students.reduce((a,s)=a+s.feesPaid.reduce((x,y)=x+y.amt,0),0);
+document.getElementById('dashData').innerHTML=`pTotal Teachers b${teachers.length}b  Present Days ${tp}  Absent Days ${ta}ppTotal Students b${students.length}b  Present Days ${sp}  Absent Days ${sa}ppTotal Fees Expected ₹${feesTotal}  Collected ₹${feesPaid}  Pending ₹${feesTotal-feesPaid}p`;
+}
+function val(id){return document.getElementById(id).value.trim()}
+function exportData(){let b=new Blob([JSON.stringify({teachers,students},null,2)],{type'applicationjson'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='vsrv-backup.json';a.click();}
+function clearAll(){if(confirm('All data delete cheyala')){localStorage.clear();teachers=[];students=[];renderTeachers();renderStudents();}}
+renderTeachers();renderStudents();
+script
+body
+html
