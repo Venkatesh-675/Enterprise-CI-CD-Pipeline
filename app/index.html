@@ -8,26 +8,44 @@
 body{background:#f1f5f9;padding:12px}
 .header{background:linear-gradient(90deg,#1e3a8a,#7c3aed);color:#fff;padding:20px;border-radius:14px;text-align:center}
 .header h1{font-size:28px}
-.tabs{display:flex;gap:10px;margin:18px 0;flex-wrap:wrap;justify-content:center;background:#fff;padding:12px;border-radius:14px;box-shadow:0 2px 10px #0001;position:sticky;top:10px;z-index:10}
+.tabs{display:flex;gap:10px;margin:18px 0;flex-wrap:wrap;justify-content:center;background:#fff;padding:12px;border-radius:14px;box-shadow:0 2px 10px #0001}
 .tab{padding:14px 22px;border-radius:30px;border:2px solid #1e3a8a;background:#fff;color:#1e3a8a;font-weight:bold;font-size:15px;cursor:pointer}
 .tab.active{background:#1e3a8a;color:#fff}
 .tab small{display:block;font-size:11px;font-weight:normal;opacity:.8}
 .card{background:#fff;padding:16px;border-radius:14px;margin-bottom:14px;box-shadow:0 2px 10px #0001}
 input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px}
 button{padding:9px 14px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-weight:bold;cursor:pointer;margin:3px 2px}
-.green{background:#16a34a}.red{background:#dc2626}.orange{background:#ea580c}.gray{background:#64748b}
+.green{background:#16a34a}.red{background:#dc2626}.orange{background:#ea580c}.purple{background:#7c3aed}
 table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
 th,td{border:1px solid #e2e8f0;padding:7px;text-align:left} th{background:#1e293b;color:#fff}
 .flex{display:grid;grid-template-columns:1fr 1fr;gap:12px} @media(max-width:700px){.flex{grid-template-columns:1fr}}
 .success{background:#dcfce7;color:#166534;padding:10px;border-radius:8px;margin:8px 0;font-weight:bold;display:none}
 .small{color:#64748b;font-size:13px}
-.hint{text-align:center;color:#475569;font-size:14px;margin:5px 0}
-.deleted-box{background:#fef2f2;border:1px solid #fecaca;padding:12px;border-radius:10px;margin-top:12px}
+.dept-btn{padding:12px 18px;border:2px solid #2563eb;background:#fff;color:#2563eb;font-weight:bold;border-radius:12px}
+.dept-btn.active{background:#2563eb;color:#fff}
+#loginScreen{position:fixed;inset:0;background:linear-gradient(135deg,#1e3a8a,#7c3aed);display:flex;align-items:center;justify-content:center;z-index:999;padding:15px}
+.login-box{background:#fff;padding:28px;border-radius:16px;width:100%;max-width:380px;text-align:center;box-shadow:0 10px 30px #0003}
+.login-box h1{color:#1e3a8a;margin-bottom:5px}
 </style>
 </head>
 <body>
-<div class="header"><h1>VSRV COLLEGE</h1><p>Teachers & Students | Attendance | Marks | Fees Management</p></div>
-<p class="hint">Click below to open - Teachers / Students / Dashboard / Deleted List</p>
+
+<!-- LOGIN SCREEN - FIRST OPEN -->
+<div id="loginScreen">
+<div class="login-box">
+<h1>VSRV COLLEGE</h1><p class="small">Login to Continue</p><br>
+<input id="loginUser" placeholder="Username">
+<input id="loginPass" type="password" placeholder="Password">
+<button class="green" style="width:100%;padding:12px" onclick="doLogin()">Login</button>
+<p class="small" style="margin-top:10px">Username: VSRV College<br>Password: Venkatesh@20</p>
+<p id="loginErr" style="color:red;font-weight:bold;display:none;margin-top:8px">Wrong Username or Password</p>
+</div>
+</div>
+
+<!-- MAIN APP - HIDDEN UNTIL LOGIN -->
+<div id="mainApp" style="display:none">
+<div class="header"><h1>VSRV COLLEGE</h1><p>Teachers & Students | Attendance | Marks | Fees Management</p><button class="red" style="margin-top:8px" onclick="doLogout()">Logout</button></div>
+
 <div class="tabs">
 <button class="tab active" onclick="showTab('teacher',this)">TEACHERS<small>Click to Open</small></button>
 <button class="tab" onclick="showTab('student',this)">STUDENTS<small>Click to Open</small></button>
@@ -39,9 +57,9 @@ th,td{border:1px solid #e2e8f0;padding:7px;text-align:left} th{background:#1e293
 <h2>Add Teacher</h2><div id="tMsg" class="success"></div>
 <div class="flex"><div>
 <input id="tName" placeholder="Full Name *">
-<input id="tAadhar" placeholder="Aadhar Number - 12 Digits Only *" inputmode="numeric" maxlength="12" oninput="onlyDigits(this,12)">
-<input id="tAge" type="number" placeholder="Age" min="18" max="70">
-<input id="tPhone" placeholder="Phone Number - 10 Digits Only" inputmode="numeric" maxlength="10" oninput="onlyDigits(this,10)">
+<input id="tAadhar" placeholder="Aadhar - 12 Digits Only *" inputmode="numeric" maxlength="12" oninput="onlyDigits(this,12)">
+<input id="tAge" type="number" placeholder="Age">
+<input id="tPhone" placeholder="Phone - 10 Digits Only" inputmode="numeric" maxlength="10" oninput="onlyDigits(this,10)">
 </div><div>
 <input id="tSalary" type="number" placeholder="Salary Rs.">
 <input id="tDOJ" type="date">
@@ -59,32 +77,56 @@ th,td{border:1px solid #e2e8f0;padding:7px;text-align:left} th{background:#1e293
 <input id="sName" placeholder="Full Name *">
 <input id="sFather" placeholder="Father Name">
 <input id="sMother" placeholder="Mother Name">
-<input id="sAadhar" placeholder="Aadhar Number - 12 Digits Only *" inputmode="numeric" maxlength="12" oninput="onlyDigits(this,12)">
+<input id="sAadhar" placeholder="Aadhar - 12 Digits Only *" inputmode="numeric" maxlength="12" oninput="onlyDigits(this,12)">
 </div><div>
 <input id="sPhone" placeholder="Guardian Phone - 10 Digits Only *" inputmode="numeric" maxlength="10" oninput="onlyDigits(this,10)">
 <input id="sFeesTotal" type="number" placeholder="Total Fees Rs.">
-<select id="sDept"><option>CSE</option><option>MPC</option><option>BIPC</option><option>MEC</option><option>HEC</option></select>
+<select id="sDept"><option>CSE</option><option>MPC</option><option>BIPC</option><option>MEC</option><option>HEC</option><option>CEC</option><option>MBIPC</option></select>
 <button class="green" onclick="addStudent()">+ Enroll Student</button>
 </div></div>
-<h3 style="margin-top:15px">Students List</h3>
-<select id="sFilter" onchange="renderStudents()"><option value="All">All Departments</option><option>CSE</option><option>MPC</option><option>BIPC</option><option>MEC</option><option>HEC</option></select>
-<div id="studentList"></div>
+
+<h3 style="margin-top:15px">Select Department to View Students</h3>
+<p class="small">Department click chesthe ne aa department students kanipistharu.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+<button class="dept-btn" onclick="selectDept('BIPC',this)">BIPC</button>
+<button class="dept-btn" onclick="selectDept('MPC',this)">MPC</button>
+<button class="dept-btn" onclick="selectDept('CSE',this)">CSE</button>
+<button class="dept-btn" onclick="selectDept('MEC',this)">MEC</button>
+<button class="dept-btn" onclick="selectDept('HEC',this)">HEC</button>
+<button class="dept-btn" onclick="selectDept('CEC',this)">CEC</button>
+<button class="dept-btn" onclick="selectDept('MBIPC',this)">MBIPC</button>
+</div>
+<div id="studentList"><p class="small">Please select a department above.</p></div>
 </div>
 
 <div id="dashboard" class="card" style="display:none"><h2>Dashboard</h2><div id="dashData"></div></div>
 
 <div id="deleted" class="card" style="display:none">
 <h2>Deleted List</h2>
-<p class="small">Deleted Teachers and Students will appear here with Reason and Date.</p>
-<h3 style="margin-top:12px">Deleted Teachers</h3><div id="deletedTeachers"></div>
+<h3>Deleted Teachers</h3><div id="deletedTeachers"></div>
 <h3 style="margin-top:12px">Deleted Students</h3><div id="deletedStudents"></div>
+</div>
 </div>
 
 <script>
+// LOGIN
+function doLogin(){
+let u=document.getElementById('loginUser').value.trim();
+let p=document.getElementById('loginPass').value;
+if(u==='VSRV College' && p==='Venkatesh@20'){
+document.getElementById('loginScreen').style.display='none';
+document.getElementById('mainApp').style.display='block';
+sessionStorage.setItem('vsrv_login','yes');
+}else{document.getElementById('loginErr').style.display='block';}
+}
+function doLogout(){sessionStorage.removeItem('vsrv_login');location.reload();}
+if(sessionStorage.getItem('vsrv_login')==='yes'){document.getElementById('loginScreen').style.display='none';document.getElementById('mainApp').style.display='block';}
+
 let teachers=JSON.parse(localStorage.getItem('vsrv_teachers')||'[]');
 let students=JSON.parse(localStorage.getItem('vsrv_students')||'[]');
 let delTeachers=JSON.parse(localStorage.getItem('vsrv_deleted_teachers')||'[]');
 let delStudents=JSON.parse(localStorage.getItem('vsrv_deleted_students')||'[]');
+let currentDept='';
 function save(){localStorage.setItem('vsrv_teachers',JSON.stringify(teachers));localStorage.setItem('vsrv_students',JSON.stringify(students));localStorage.setItem('vsrv_deleted_teachers',JSON.stringify(delTeachers));localStorage.setItem('vsrv_deleted_students',JSON.stringify(delStudents));renderDash();renderDeleted();}
 function val(id){return document.getElementById(id).value.trim()}
 function clearForm(ids){ids.forEach(i=>document.getElementById(i).value='')}
@@ -94,6 +136,14 @@ function isValidAadhar(v){return /^[0-9]{12}$/.test(v);}
 function isValidPhone(v){return /^[0-9]{10}$/.test(v);}
 function showTab(id,btn){document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');['teacher','student','dashboard','deleted'].forEach(x=>document.getElementById(x).style.display=x===id?'block':'none');if(id==='dashboard')renderDash();if(id==='deleted')renderDeleted();window.scrollTo({top:0,behavior:'smooth'});}
 
+// ROLL NUMBER LOGIC - 20 + Letter + Serial
+const deptLetter={BIPC:'A',MPC:'B',CSE:'C',MEC:'D',HEC:'E',CEC:'F',MBIPC:'G'};
+function getNextRoll(dept){
+let letter=deptLetter[dept]||'Z';
+let count=students.filter(s=>s.dept===dept).length + delStudents.filter(s=>s.dept===dept).length;
+return '20'+letter+(count+1);
+}
+
 function addTeacher(){
 let aadhar=val('tAadhar'), phone=val('tPhone');
 if(!isValidAadhar(aadhar))return alert('Aadhar must be exactly 12 numbers.');
@@ -101,44 +151,51 @@ if(phone && !isValidPhone(phone))return alert('Phone must be exactly 10 numbers.
 let t={id:Date.now(),name:val('tName'),aadhar:aadhar,age:val('tAge'),phone:phone,salary:val('tSalary'),doj:val('tDOJ'),dept:val('tDept'),present:0,absent:0,att:{},changeLog:[]};
 if(!t.name)return alert('Enter Full Name');
 teachers.push(t);save();renderTeachers();clearForm(['tName','tAadhar','tAge','tPhone','tSalary','tDOJ']);showMsg('tMsg',t.name+' Added Successfully.');
-document.getElementById('teacherList').scrollIntoView({behavior:'smooth'});
 }
 function markTeacher(id,type){
 let t=teachers.find(x=>x.id===id);let today=new Date().toISOString().slice(0,10);let old=t.att[today];
 if(old && old===type)return alert('Already marked as '+type+' today.');
 if(old && old!==type){
 let reason=prompt('You already marked '+old+' today.\nYou want to change to '+type+'?\nEnter Reason for Change:');
-if(!reason || !reason.trim())return alert('Reason is required to change attendance.');
+if(!reason || !reason.trim())return alert('Reason is required.');
 if(old==='Present')t.present--; else t.absent--;
 if(type==='Present')t.present++; else t.absent++;
-t.att[today]=type;t.changeLog.push({date:today,from:old,to:type,reason:reason});save();renderTeachers();alert('Changed from '+old+' to '+type+'. Reason Saved: '+reason);return;
+t.att[today]=type;t.changeLog.push({date:today,from:old,to:type,reason:reason});save();renderTeachers();alert('Changed from '+old+' to '+type+'. Reason Saved.');return;
 }
 t.att[today]=type;if(type==='Present')t.present++;else t.absent++;save();renderTeachers();
 }
 function deleteTeacher(id){
 let t=teachers.find(x=>x.id===id);
 let reason=prompt('Delete Teacher: '+t.name+'\nWhy are you deleting? Enter Reason:');
-if(!reason || !reason.trim())return alert('Reason is required to delete. Teacher not deleted.');
+if(!reason || !reason.trim())return alert('Reason is required.');
 if(!confirm('Are you sure you want to delete '+t.name+'?\nReason: '+reason))return;
 delTeachers.push({...t,deleteReason:reason,deletedOn:new Date().toLocaleString('en-IN')});
-teachers=teachers.filter(x=>x.id!==id);save();renderTeachers();alert(t.name+' Deleted. Moved to Deleted List.');
+teachers=teachers.filter(x=>x.id!==id);save();renderTeachers();alert(t.name+' Deleted.');
 }
 function renderTeachers(){
 let f=document.getElementById('tFilter').value;let list=teachers.filter(t=>f==='All'||t.dept===f);
 if(list.length===0){document.getElementById('teacherList').innerHTML='<p class="small">No teachers added yet.</p>';return;}
-let h='<p><b>Total: '+list.length+'</b></p><table><tr><th>Name</th><th>Dept</th><th>Aadhar</th><th>Phone</th><th>Salary</th><th>Date of Join</th><th>Present</th><th>Absent</th><th>Today Attendance</th><th>Action</th></tr>';
+let h='<p><b>Total: '+list.length+'</b></p><table><tr><th>Name</th><th>Dept</th><th>Aadhar</th><th>Phone</th><th>Salary</th><th>Date of Join</th><th>Present</th><th>Absent</th><th>Today</th><th>Action</th></tr>';
 list.forEach(t=>{let today=new Date().toISOString().slice(0,10);let status=t.att[today]||'Not Marked';let log=t.changeLog&&t.changeLog.length?'<br><span class="small">Changed: '+t.changeLog.map(c=>c.from+' to '+c.to+' - '+c.reason).join(' | ')+'</span>':'';
-h+=`<tr><td><b>${t.name}</b><br><span class="small">Age: ${t.age}</span></td><td>${t.dept}</td><td>${t.aadhar}</td><td>${t.phone}</td><td>Rs.${t.salary}</td><td>${t.doj}</td><td style="color:green"><b>${t.present}</b></td><td style="color:red"><b>${t.absent}</b></td><td><span style="font-weight:bold">${status}</span><br><button class="green" onclick="markTeacher(${t.id},'Present')">Present</button><button class="red" onclick="markTeacher(${t.id},'Absent')">Absent</button>${log}</td><td><button class="red" onclick="deleteTeacher(${t.id})">Delete</button></td></tr>`});
+h+=`<tr><td><b>${t.name}</b><br><span class="small">Age: ${t.age}</span></td><td>${t.dept}</td><td>${t.aadhar}</td><td>${t.phone}</td><td>Rs.${t.salary}</td><td>${t.doj}</td><td style="color:green"><b>${t.present}</b></td><td style="color:red"><b>${t.absent}</b></td><td>${status}<br><button class="green" onclick="markTeacher(${t.id},'Present')">Present</button><button class="red" onclick="markTeacher(${t.id},'Absent')">Absent</button>${log}</td><td><button class="red" onclick="deleteTeacher(${t.id})">Delete</button></td></tr>`});
 document.getElementById('teacherList').innerHTML=h+'</table>';
 }
 
+function selectDept(dept,btn){
+currentDept=dept;document.querySelectorAll('.dept-btn').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');renderStudents();
+}
 function addStudent(){
 let aadhar=val('sAadhar'), phone=val('sPhone');
 if(!isValidAadhar(aadhar))return alert('Aadhar must be exactly 12 numbers.');
 if(!isValidPhone(phone))return alert('Guardian Phone must be exactly 10 numbers.');
-let s={id:Date.now(),name:val('sName'),father:val('sFather'),mother:val('sMother'),aadhar:aadhar,phone:phone,dept:val('sDept'),feesTotal:Number(val('sFeesTotal'))||0,feesPaid:[],present:0,absent:0,att:{},changeLog:[],marks:{Telugu:0,English:0,Maths:0,Science:0,Social:0}};
+let dept=val('sDept');
+let roll=getNextRoll(dept);
+let s={id:Date.now(),roll:roll,name:val('sName'),father:val('sFather'),mother:val('sMother'),aadhar:aadhar,phone:phone,dept:dept,feesTotal:Number(val('sFeesTotal'))||0,feesPaid:[],present:0,absent:0,att:{},changeLog:[],marks:{Telugu:0,English:0,Maths:0,Science:0,Social:0}};
 if(!s.name)return alert('Enter Full Name');
-students.push(s);save();renderStudents();clearForm(['sName','sFather','sMother','sAadhar','sPhone','sFeesTotal']);showMsg('sMsg',s.name+' Enrolled in '+s.dept+' Successfully.');
+students.push(s);save();clearForm(['sName','sFather','sMother','sAadhar','sPhone','sFeesTotal']);showMsg('sMsg',s.name+' Enrolled in '+dept+' with Roll No: '+roll);
+currentDept=dept;renderStudents();
+// Highlight that dept button
+document.querySelectorAll('.dept-btn').forEach(b=>{if(b.innerText===dept)b.classList.add('active');});
 document.getElementById('studentList').scrollIntoView({behavior:'smooth'});
 }
 function markStudent(id,type){
@@ -146,29 +203,30 @@ let s=students.find(x=>x.id===id);let today=new Date().toISOString().slice(0,10)
 if(old && old===type)return alert('Already marked as '+type+' today.');
 if(old && old!==type){
 let reason=prompt('You already marked '+old+' today.\nYou want to change to '+type+'?\nEnter Reason for Change:');
-if(!reason || !reason.trim())return alert('Reason is required to change attendance.');
+if(!reason || !reason.trim())return alert('Reason is required.');
 if(old==='Present')s.present--; else s.absent--;
 if(type==='Present')s.present++; else s.absent++;
-s.att[today]=type;s.changeLog.push({date:today,from:old,to:type,reason:reason});save();renderStudents();alert('Changed from '+old+' to '+type+'. Reason Saved: '+reason);return;
+s.att[today]=type;s.changeLog.push({date:today,from:old,to:type,reason:reason});save();renderStudents();alert('Changed. Reason Saved.');return;
 }
 s.att[today]=type;if(type==='Present')s.present++;else s.absent++;save();renderStudents();
 }
 function deleteStudent(id){
 let s=students.find(x=>x.id===id);
-let reason=prompt('Delete Student: '+s.name+'\nWhy are you deleting? Enter Reason:');
-if(!reason || !reason.trim())return alert('Reason is required to delete. Student not deleted.');
+let reason=prompt('Delete Student: '+s.name+' ('+s.roll+')\nWhy are you deleting? Enter Reason:');
+if(!reason || !reason.trim())return alert('Reason is required.');
 if(!confirm('Are you sure you want to delete '+s.name+'?\nReason: '+reason))return;
 delStudents.push({...s,deleteReason:reason,deletedOn:new Date().toLocaleString('en-IN')});
-students=students.filter(x=>x.id!==id);save();renderStudents();alert(s.name+' Deleted. Moved to Deleted List.');
+students=students.filter(x=>x.id!==id);save();renderStudents();alert(s.name+' Deleted.');
 }
 function saveMarks(id,sub,el){let v=Number(el.value);if(v>100){el.value=100;v=100;}if(v<0){el.value=0;v=0;}let s=students.find(x=>x.id===id);s.marks[sub]=v;save();}
 function addFees(id){let amt=Number(prompt('Enter Amount Paid Rs.'));if(!amt)return;let s=students.find(x=>x.id===id);s.feesPaid.push({amt:amt,date:new Date().toLocaleDateString('en-IN')});save();renderStudents();}
 function renderStudents(){
-let f=document.getElementById('sFilter').value;let list=students.filter(s=>f==='All'||s.dept===f);
-if(list.length===0){document.getElementById('studentList').innerHTML='<p class="small">No students enrolled yet.</p>';return;}
-let h='<p><b>Total: '+list.length+'</b></p>';
+if(!currentDept){document.getElementById('studentList').innerHTML='<p class="small">Please select a department above.</p>';return;}
+let list=students.filter(s=>s.dept===currentDept);
+if(list.length===0){document.getElementById('studentList').innerHTML='<h3>'+currentDept+' Students</h3><p class="small">No students in '+currentDept+' yet.</p>';return;}
+let h='<h3>'+currentDept+' Students - Total: '+list.length+'</h3>';
 list.forEach(s=>{let paid=s.feesPaid.reduce((a,b)=>a+b.amt,0);let bal=s.feesTotal-paid;let today=new Date().toISOString().slice(0,10);let status=s.att[today]||'Not Marked';let log=s.changeLog&&s.changeLog.length?'<br><span class="small">Changed: '+s.changeLog.map(c=>c.from+' to '+c.to+' - '+c.reason).join(' | ')+'</span>':'';
-h+=`<div class="card" style="border:1px solid #e2e8f0"><b>${s.name}</b> | ${s.dept} | Aadhar: ${s.aadhar} | Father: ${s.father} | Mother: ${s.mother} | Phone: ${s.phone} <button class="red" onclick="deleteStudent(${s.id})">Delete Student</button><br>
+h+=`<div class="card" style="border:1px solid #e2e8f0"><b>Roll No: ${s.roll}</b> | <b>${s.name}</b> | ${s.dept} | Aadhar: ${s.aadhar} | Father: ${s.father} | Mother: ${s.mother} | Phone: ${s.phone} <button class="red" onclick="deleteStudent(${s.id})">Delete</button><br>
 <b>Attendance:</b> Present <b style="color:green">${s.present}</b> | Absent <b style="color:red">${s.absent}</b> | Today: <b>${status}</b> <button class="green" onclick="markStudent(${s.id},'Present')">Present</button><button class="red" onclick="markStudent(${s.id},'Absent')">Absent</button>${log}
 <h3>Marks - Out of 100, Below 27 = FAIL</h3><table><tr><th>Subject</th><th>Marks</th><th>Result</th></tr>`;
 ['Telugu','English','Maths','Science','Social'].forEach(sub=>{let m=s.marks[sub]||0;h+=`<tr><td>${sub}</td><td><input type="number" max="100" min="0" value="${m}" onchange="saveMarks(${s.id},'${sub}',this)"></td><td style="color:${m<27?'red':'green'};font-weight:bold">${m<27?'FAIL':'PASS'}</td></tr>`});
@@ -178,17 +236,17 @@ document.getElementById('studentList').innerHTML=h;
 }
 function renderDeleted(){
 if(delTeachers.length===0)document.getElementById('deletedTeachers').innerHTML='<p class="small">No teachers deleted.</p>';
-else{let h='<table><tr><th>Name</th><th>Dept</th><th>Aadhar</th><th>Phone</th><th>Reason for Delete</th><th>Deleted On</th></tr>';delTeachers.forEach(t=>{h+=`<tr><td><b>${t.name}</b></td><td>${t.dept}</td><td>${t.aadhar}</td><td>${t.phone}</td><td style="color:red"><b>${t.deleteReason}</b></td><td>${t.deletedOn}</td></tr>`});document.getElementById('deletedTeachers').innerHTML=h+'</table>';}
+else{let h='<table><tr><th>Name</th><th>Dept</th><th>Aadhar</th><th>Reason</th><th>Deleted On</th></tr>';delTeachers.forEach(t=>{h+=`<tr><td>${t.name}</td><td>${t.dept}</td><td>${t.aadhar}</td><td style="color:red"><b>${t.deleteReason}</b></td><td>${t.deletedOn}</td></tr>`});document.getElementById('deletedTeachers').innerHTML=h+'</table>';}
 if(delStudents.length===0)document.getElementById('deletedStudents').innerHTML='<p class="small">No students deleted.</p>';
-else{let h='<table><tr><th>Name</th><th>Dept</th><th>Aadhar</th><th>Phone</th><th>Reason for Delete</th><th>Deleted On</th></tr>';delStudents.forEach(s=>{h+=`<tr><td><b>${s.name}</b></td><td>${s.dept}</td><td>${s.aadhar}</td><td>${s.phone}</td><td style="color:red"><b>${s.deleteReason}</b></td><td>${s.deletedOn}</td></tr>`});document.getElementById('deletedStudents').innerHTML=h+'</table>';}
+else{let h='<table><tr><th>Roll No</th><th>Name</th><th>Dept</th><th>Aadhar</th><th>Reason</th><th>Deleted On</th></tr>';delStudents.forEach(s=>{h+=`<tr><td>${s.roll}</td><td>${s.name}</td><td>${s.dept}</td><td>${s.aadhar}</td><td style="color:red"><b>${s.deleteReason}</b></td><td>${s.deletedOn}</td></tr>`});document.getElementById('deletedStudents').innerHTML=h+'</table>';}
 }
 function renderDash(){
 let tp=teachers.reduce((a,t)=>a+t.present,0),ta=teachers.reduce((a,t)=>a+t.absent,0);
 let sp=students.reduce((a,s)=>a+s.present,0),sa=students.reduce((a,s)=>a+s.absent,0);
 let ft=students.reduce((a,s)=>a+s.feesTotal,0),fp=students.reduce((a,s)=>a+s.feesPaid.reduce((x,y)=>x+y.amt,0),0);
-document.getElementById('dashData').innerHTML=`<p>Teachers: <b>${teachers.length}</b> | Present Days: ${tp} | Absent: ${ta} | Deleted Teachers: ${delTeachers.length}</p><p>Students: <b>${students.length}</b> | Present: ${sp} | Absent: ${sa} | Deleted Students: ${delStudents.length}</p><p>Fees Total: Rs.${ft} | Collected: Rs.${fp} | Pending: Rs.${ft-fp}</p>`;
+document.getElementById('dashData').innerHTML=`<p>Teachers: <b>${teachers.length}</b> | Present: ${tp} | Absent: ${ta} | Deleted: ${delTeachers.length}</p><p>Students: <b>${students.length}</b> | Present: ${sp} | Absent: ${sa} | Deleted: ${delStudents.length}</p><p>Fees Total: Rs.${ft} | Collected: Rs.${fp} | Pending: Rs.${ft-fp}</p>`;
 }
-renderTeachers();renderStudents();renderDash();renderDeleted();
+renderTeachers();renderDash();renderDeleted();
 </script>
 </body>
 </html>
