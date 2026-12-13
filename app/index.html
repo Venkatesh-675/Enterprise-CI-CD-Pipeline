@@ -20,60 +20,61 @@ th,td{border:1px solid #e2e8f0;padding:7px;text-align:left} th{background:#1e293
 .flex{display:grid;grid-template-columns:1fr 1fr;gap:12px} @media(max-width:700px){.flex{grid-template-columns:1fr}}
 .success{background:#dcfce7;color:#166534;padding:10px;border-radius:8px;margin:8px 0;font-weight:bold;display:none}
 .small{color:#64748b;font-size:13px}
+.error{color:#dc2626;font-size:12px}
 </style>
 </head>
 <body>
-<div class="header"><h1>🎓 VSRV COLLEGE</h1><p>Teachers & Students | Attendance | Marks | Fees</p></div>
+<div class="header"><h1>VSRV COLLEGE</h1><p>Teachers & Students | Attendance | Marks | Fees Management</p></div>
 
 <div class="tabs">
-<button class="tab active" onclick="showTab('teacher',this)">👨‍🏫 Teachers</button>
-<button class="tab" onclick="showTab('student',this)">🎓 Students</button>
-<button class="tab" onclick="showTab('dashboard',this)">📊 Dashboard</button>
+<button class="tab active" onclick="showTab('teacher',this)">Teachers</button>
+<button class="tab" onclick="showTab('student',this)">Students</button>
+<button class="tab" onclick="showTab('dashboard',this)">Dashboard</button>
 </div>
 
-<!-- TEACHERS -->
 <div id="teacher" class="card">
-<h2>👨‍🏫 Add Teacher</h2>
+<h2>Add Teacher</h2>
 <div id="tMsg" class="success"></div>
 <div class="flex"><div>
 <input id="tName" placeholder="Full Name *">
-<input id="tAadhar" placeholder="Aadhar Number *">
-<input id="tAge" type="number" placeholder="Age">
-<input id="tPhone" placeholder="Phone Number">
+<input id="tAadhar" placeholder="Aadhar Number - 12 Digits Only *" inputmode="numeric" maxlength="12" oninput="onlyDigits(this,12)">
+<span class="error" id="tAadharErr"></span>
+<input id="tAge" type="number" placeholder="Age" min="18" max="70">
+<input id="tPhone" placeholder="Phone Number - 10 Digits Only" inputmode="numeric" maxlength="10" oninput="onlyDigits(this,10)">
+<span class="error" id="tPhoneErr"></span>
 </div><div>
-<input id="tSalary" type="number" placeholder="Salary ₹">
+<input id="tSalary" type="number" placeholder="Salary Rs.">
 <input id="tDOJ" type="date">
 <select id="tDept"><option>Arts</option><option>Science</option><option>JL</option></select>
 <button class="green" onclick="addTeacher()">+ Add Teacher</button>
 </div></div>
-
-<h3 style="margin-top:15px">📋 Teachers List - Add ayyina ventane ikkada kanipistharu 👇</h3>
+<h3 style="margin-top:15px">Teachers List - Added teachers will appear here immediately</h3>
 <select id="tFilter" onchange="renderTeachers()"><option value="All">All - Arts / Science / JL</option><option>Arts</option><option>Science</option><option>JL</option></select>
 <div id="teacherList"></div>
 </div>
 
-<!-- STUDENTS -->
 <div id="student" class="card" style="display:none">
-<h2>🎓 Enroll Student</h2>
+<h2>Enroll Student</h2>
 <div id="sMsg" class="success"></div>
 <div class="flex"><div>
 <input id="sName" placeholder="Full Name *">
 <input id="sFather" placeholder="Father Name">
 <input id="sMother" placeholder="Mother Name">
-<input id="sAadhar" placeholder="Aadhar Number *">
+<input id="sAadhar" placeholder="Aadhar Number - 12 Digits Only *" inputmode="numeric" maxlength="12" oninput="onlyDigits(this,12)">
+<span class="error" id="sAadharErr"></span>
 </div><div>
-<input id="sPhone" placeholder="Guardian Phone *">
-<input id="sFeesTotal" type="number" placeholder="Total Fees ₹">
+<input id="sPhone" placeholder="Guardian Phone - 10 Digits Only *" inputmode="numeric" maxlength="10" oninput="onlyDigits(this,10)">
+<span class="error" id="sPhoneErr"></span>
+<input id="sFeesTotal" type="number" placeholder="Total Fees Rs.">
 <select id="sDept"><option>CSE</option><option>MPC</option><option>BIPC</option><option>MEC</option><option>HEC</option></select>
 <button class="green" onclick="addStudent()">+ Enroll Student</button>
 </div></div>
-
-<h3 style="margin-top:15px">📋 Students List - Enroll ayyina ventane ikkada kanipistharu 👇</h3>
+<h3 style="margin-top:15px">Students List - Enrolled students will appear here immediately</h3>
 <select id="sFilter" onchange="renderStudents()"><option value="All">All Departments</option><option>CSE</option><option>MPC</option><option>BIPC</option><option>MEC</option><option>HEC</option></select>
 <div id="studentList"></div>
 </div>
 
-<div id="dashboard" class="card" style="display:none"><h2>📊 Dashboard</h2><div id="dashData"></div></div>
+<div id="dashboard" class="card" style="display:none"><h2>Dashboard</h2><div id="dashData"></div></div>
 
 <script>
 let teachers=JSON.parse(localStorage.getItem('vsrv_teachers')||'[]');
@@ -81,51 +82,61 @@ let students=JSON.parse(localStorage.getItem('vsrv_students')||'[]');
 function save(){localStorage.setItem('vsrv_teachers',JSON.stringify(teachers));localStorage.setItem('vsrv_students',JSON.stringify(students));}
 function val(id){return document.getElementById(id).value.trim()}
 function clearForm(ids){ids.forEach(i=>document.getElementById(i).value='')}
-function showMsg(id,txt){let e=document.getElementById(id);e.style.display='block';e.innerText='✅ '+txt;setTimeout(()=>e.style.display='none',3000)}
+function showMsg(id,txt){let e=document.getElementById(id);e.style.display='block';e.innerText=txt;setTimeout(()=>e.style.display='none',3000)}
 function showTab(id,btn){document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');['teacher','student','dashboard'].forEach(x=>document.getElementById(x).style.display=x===id?'block':'none');if(id==='dashboard')renderDash();}
+// ONLY NUMBERS + LIMIT - Letters will not enter, extra digits will not enter
+function onlyDigits(el,max){el.value=el.value.replace(/[^0-9]/g,'').slice(0,max);}
+function isValidAadhar(v){return /^[0-9]{12}$/.test(v);}
+function isValidPhone(v){return /^[0-9]{10}$/.test(v);}
 
 function addTeacher(){
-let t={id:Date.now(),name:val('tName'),aadhar:val('tAadhar'),age:val('tAge'),phone:val('tPhone'),salary:val('tSalary'),doj:val('tDOJ'),dept:val('tDept'),present:0,absent:0,att:{}};
-if(!t.name||!t.aadhar)return alert('Name & Aadhar pettu');
-teachers.push(t);save();renderTeachers();clearForm(['tName','tAadhar','tAge','tPhone','tSalary','tDOJ']);showMsg('tMsg',t.name+' Added! Kindha list lo chudu. Attendance ippudu start cheyochu.');
+let aadhar=val('tAadhar'), phone=val('tPhone');
+if(!isValidAadhar(aadhar))return alert('Aadhar must be exactly 12 numbers. Example: 123456789012');
+if(phone && !isValidPhone(phone))return alert('Phone must be exactly 10 numbers. Example: 9876543210');
+let t={id:Date.now(),name:val('tName'),aadhar:aadhar,age:val('tAge'),phone:phone,salary:val('tSalary'),doj:val('tDOJ'),dept:val('tDept'),present:0,absent:0,att:{}};
+if(!t.name)return alert('Enter Full Name');
+teachers.push(t);save();renderTeachers();clearForm(['tName','tAadhar','tAge','tPhone','tSalary','tDOJ']);showMsg('tMsg',t.name+' Added Successfully. See below in list.');
 document.getElementById('teacherList').scrollIntoView({behavior:'smooth'});
 }
-function markTeacher(id,type){let t=teachers.find(x=>x.id===id);let today=new Date().toISOString().slice(0,10);if(t.att[today])return alert('Ee roju already '+t.att[today]+' chesav');t.att[today]=type;if(type==='Present')t.present++;else t.absent++;save();renderTeachers();}
+function markTeacher(id,type){let t=teachers.find(x=>x.id===id);let today=new Date().toISOString().slice(0,10);if(t.att[today])return alert('Already marked today as '+t.att[today]);t.att[today]=type;if(type==='Present')t.present++;else t.absent++;save();renderTeachers();}
 function renderTeachers(){
 let f=document.getElementById('tFilter').value;let list=teachers.filter(t=>f==='All'||t.dept===f);
-if(list.length===0){document.getElementById('teacherList').innerHTML='<p class="small">Inka evaru add avvaledhu. Paina form lo fill chesi Add Teacher kottu.</p>';return;}
-let h='<p><b>Total: '+list.length+'</b></p><table><tr><th>Name</th><th>Dept</th><th>Aadhar</th><th>Phone</th><th>Salary</th><th>DOJ</th><th>Present</th><th>Absent</th><th>Today Attendance</th></tr>';
-list.forEach(t=>{h+=`<tr><td><b>${t.name}</b><br><span class="small">Age:${t.age}</span></td><td>${t.dept}</td><td>${t.aadhar}</td><td>${t.phone}</td><td>₹${t.salary}</td><td>${t.doj}</td><td style="color:green"><b>${t.present}</b></td><td style="color:red"><b>${t.absent}</b></td><td><button class="green" onclick="markTeacher(${t.id},'Present')">Present</button><button class="red" onclick="markTeacher(${t.id},'Absent')">Absent</button></td></tr>`});
+if(list.length===0){document.getElementById('teacherList').innerHTML='<p class="small">No teachers added yet.</p>';return;}
+let h='<p><b>Total: '+list.length+'</b></p><table><tr><th>Name</th><th>Dept</th><th>Aadhar</th><th>Phone</th><th>Salary</th><th>Date of Join</th><th>Present</th><th>Absent</th><th>Today Attendance</th></tr>';
+list.forEach(t=>{h+=`<tr><td><b>${t.name}</b><br><span class="small">Age: ${t.age}</span></td><td>${t.dept}</td><td>${t.aadhar}</td><td>${t.phone}</td><td>Rs.${t.salary}</td><td>${t.doj}</td><td style="color:green"><b>${t.present}</b></td><td style="color:red"><b>${t.absent}</b></td><td><button class="green" onclick="markTeacher(${t.id},'Present')">Present</button><button class="red" onclick="markTeacher(${t.id},'Absent')">Absent</button></td></tr>`});
 document.getElementById('teacherList').innerHTML=h+'</table>';
 }
 
 function addStudent(){
-let s={id:Date.now(),name:val('sName'),father:val('sFather'),mother:val('sMother'),aadhar:val('sAadhar'),phone:val('sPhone'),dept:val('sDept'),feesTotal:Number(val('sFeesTotal'))||0,feesPaid:[],present:0,absent:0,att:{},marks:{Telugu:0,English:0,Maths:0,Science:0,Social:0}};
-if(!s.name||!s.aadhar)return alert('Name & Aadhar pettu');
-students.push(s);save();renderStudents();clearForm(['sName','sFather','sMother','sAadhar','sPhone','sFeesTotal']);showMsg('sMsg',s.name+' Enrolled in '+s.dept+'! Kindha list lo chudu.');
+let aadhar=val('sAadhar'), phone=val('sPhone');
+if(!isValidAadhar(aadhar))return alert('Aadhar must be exactly 12 numbers.');
+if(!isValidPhone(phone))return alert('Guardian Phone must be exactly 10 numbers.');
+let s={id:Date.now(),name:val('sName'),father:val('sFather'),mother:val('sMother'),aadhar:aadhar,phone:phone,dept:val('sDept'),feesTotal:Number(val('sFeesTotal'))||0,feesPaid:[],present:0,absent:0,att:{},marks:{Telugu:0,English:0,Maths:0,Science:0,Social:0}};
+if(!s.name)return alert('Enter Full Name');
+students.push(s);save();renderStudents();clearForm(['sName','sFather','sMother','sAadhar','sPhone','sFeesTotal']);showMsg('sMsg',s.name+' Enrolled in '+s.dept+' Successfully. See below in list.');
 document.getElementById('studentList').scrollIntoView({behavior:'smooth'});
 }
-function markStudent(id,type){let s=students.find(x=>x.id===id);let today=new Date().toISOString().slice(0,10);if(s.att[today])return alert('Ee roju already '+s.att[today]);s.att[today]=type;if(type==='Present')s.present++;else s.absent++;save();renderStudents();}
-function saveMarks(id,sub,el){let s=students.find(x=>x.id===id);s.marks[sub]=Number(el.value);save();}
-function addFees(id){let amt=Number(prompt('Amount Paid ₹'));if(!amt)return;let s=students.find(x=>x.id===id);s.feesPaid.push({amt:amt,date:new Date().toLocaleDateString('en-IN')});save();renderStudents();}
+function markStudent(id,type){let s=students.find(x=>x.id===id);let today=new Date().toISOString().slice(0,10);if(s.att[today])return alert('Already marked today as '+s.att[today]);s.att[today]=type;if(type==='Present')s.present++;else s.absent++;save();renderStudents();}
+function saveMarks(id,sub,el){let v=Number(el.value);if(v>100){el.value=100;v=100;}if(v<0){el.value=0;v=0;}let s=students.find(x=>x.id===id);s.marks[sub]=v;save();}
+function addFees(id){let amt=Number(prompt('Enter Amount Paid Rs.'));if(!amt)return;let s=students.find(x=>x.id===id);s.feesPaid.push({amt:amt,date:new Date().toLocaleDateString('en-IN')});save();renderStudents();}
 function renderStudents(){
 let f=document.getElementById('sFilter').value;let list=students.filter(s=>f==='All'||s.dept===f);
-if(list.length===0){document.getElementById('studentList').innerHTML='<p class="small">Inka evaru enroll avvaledhu.</p>';return;}
+if(list.length===0){document.getElementById('studentList').innerHTML='<p class="small">No students enrolled yet.</p>';return;}
 let h='<p><b>Total: '+list.length+'</b></p>';
 list.forEach(s=>{let paid=s.feesPaid.reduce((a,b)=>a+b.amt,0);let bal=s.feesTotal-paid;
-h+=`<div class="card" style="border:1px solid #e2e8f0"><b>${s.name}</b> | ${s.dept} | Aadhar:${s.aadhar} | Father:${s.father} | Mother:${s.mother} | Phone:${s.phone}<br>
+h+=`<div class="card" style="border:1px solid #e2e8f0"><b>${s.name}</b> | ${s.dept} | Aadhar: ${s.aadhar} | Father: ${s.father} | Mother: ${s.mother} | Phone: ${s.phone}<br>
 <b>Attendance:</b> Present <b style="color:green">${s.present}</b> | Absent <b style="color:red">${s.absent}</b> <button class="green" onclick="markStudent(${s.id},'Present')">Present</button><button class="red" onclick="markStudent(${s.id},'Absent')">Absent</button>
-<h3>Marks - 100 ki, 27 kante thakkuva = FAIL</h3><table><tr><th>Subject</th><th>Marks</th><th>Result</th></tr>`;
-['Telugu','English','Maths','Science','Social'].forEach(sub=>{let m=s.marks[sub]||0;h+=`<tr><td>${sub}</td><td><input type="number" max="100" value="${m}" onchange="saveMarks(${s.id},'${sub}',this)"></td><td style="color:${m<27?'red':'green'};font-weight:bold">${m<27?'FAIL':'PASS'}</td></tr>`});
+<h3>Marks - Out of 100, Below 27 = FAIL</h3><table><tr><th>Subject</th><th>Marks</th><th>Result</th></tr>`;
+['Telugu','English','Maths','Science','Social'].forEach(sub=>{let m=s.marks[sub]||0;h+=`<tr><td>${sub}</td><td><input type="number" max="100" min="0" value="${m}" onchange="saveMarks(${s.id},'${sub}',this)"></td><td style="color:${m<27?'red':'green'};font-weight:bold">${m<27?'FAIL':'PASS'}</td></tr>`});
 let total=Object.values(s.marks).reduce((a,b)=>a+Number(b),0);
-h+=`</table><b>Total: ${total} / 500</b><h3>Fees</h3>Total ₹${s.feesTotal} | Paid ₹${paid} | Balance <b style="color:${bal>0?'red':'green'}">₹${bal}</b> <button class="orange" onclick="addFees(${s.id})">+ Add Payment</button><br><span class="small">${s.feesPaid.map(p=>'₹'+p.amt+' on '+p.date).join(' , ')||'No Payment Yet'}</span></div>`});
+h+=`</table><b>Total: ${total} / 500</b><h3>Fees</h3>Total Rs.${s.feesTotal} | Paid Rs.${paid} | Balance <b style="color:${bal>0?'red':'green'}">Rs.${bal}</b> <button class="orange" onclick="addFees(${s.id})">+ Add Payment</button><br><span class="small">${s.feesPaid.map(p=>'Rs.'+p.amt+' on '+p.date).join(' , ')||'No Payment Yet'}</span></div>`});
 document.getElementById('studentList').innerHTML=h;
 }
 function renderDash(){
 let tp=teachers.reduce((a,t)=>a+t.present,0),ta=teachers.reduce((a,t)=>a+t.absent,0);
 let sp=students.reduce((a,s)=>a+s.present,0),sa=students.reduce((a,s)=>a+s.absent,0);
 let ft=students.reduce((a,s)=>a+s.feesTotal,0),fp=students.reduce((a,s)=>a+s.feesPaid.reduce((x,y)=>x+y.amt,0),0);
-document.getElementById('dashData').innerHTML=`<p>Teachers: <b>${teachers.length}</b> | Present Days: ${tp} | Absent: ${ta}</p><p>Students: <b>${students.length}</b> | Present: ${sp} | Absent: ${sa}</p><p>Fees Total: ₹${ft} | Collected: ₹${fp} | Pending: ₹${ft-fp}</p>`;
+document.getElementById('dashData').innerHTML=`<p>Teachers: <b>${teachers.length}</b> | Present Days: ${tp} | Absent: ${ta}</p><p>Students: <b>${students.length}</b> | Present: ${sp} | Absent: ${sa}</p><p>Fees Total: Rs.${ft} | Collected: Rs.${fp} | Pending: Rs.${ft-fp}</p>`;
 }
 renderTeachers();renderStudents();
 </script>
