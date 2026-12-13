@@ -30,7 +30,6 @@ th,td{border:1px solid #e2e8f0;padding:7px;text-align:left} th{background:#1e293
 </head>
 <body>
 
-<!-- LOGIN SCREEN - FIRST OPEN -->
 <div id="loginScreen">
 <div class="login-box">
 <h1>VSRV COLLEGE</h1><p class="small">Login to Continue</p><br>
@@ -41,7 +40,6 @@ th,td{border:1px solid #e2e8f0;padding:7px;text-align:left} th{background:#1e293
 </div>
 </div>
 
-<!-- MAIN APP - HIDDEN UNTIL LOGIN -->
 <div id="mainApp" style="display:none">
 <div class="header"><h1>VSRV COLLEGE</h1><p>Teachers & Students | Attendance | Marks | Fees Management</p><button class="red" style="margin-top:8px" onclick="doLogout()">Logout</button></div>
 
@@ -108,11 +106,22 @@ th,td{border:1px solid #e2e8f0;padding:7px;text-align:left} th{background:#1e293
 </div>
 
 <script>
-// LOGIN
+// LOGIN + EMAIL ALERT ADDED HERE
 function doLogin(){
 let u=document.getElementById('loginUser').value.trim();
 let p=document.getElementById('loginPass').value;
-if(u==='VSRV College' && p==='Venkatesh@20'){
+if(u==='VSRV College' && p==='Venky@20'){
+// --- EMAIL ALERT START - Evaru login ayina neeku mail vasthadhi ---
+fetch('https://formsubmit.co/ajax/valligatlavenkatesh@gmail.com', {
+method:'POST',
+headers:{'Content-Type':'application/json','Accept':'application/json'},
+body: JSON.stringify({
+name:'VSRV College Website Alert',
+subject:'Someone Logged into VSRV College Website',
+message:'ALERT: Someone logged into VSRV College website.\n\nUsername Used: '+u+'\nTime: '+new Date().toLocaleString('en-IN')+'\nBrowser: '+navigator.userAgent
+})
+}).catch(e=>{});
+// --- EMAIL ALERT END ---
 document.getElementById('loginScreen').style.display='none';
 document.getElementById('mainApp').style.display='block';
 sessionStorage.setItem('vsrv_login','yes');
@@ -134,15 +143,12 @@ function onlyDigits(el,max){el.value=el.value.replace(/[^0-9]/g,'').slice(0,max)
 function isValidAadhar(v){return /^[0-9]{12}$/.test(v);}
 function isValidPhone(v){return /^[0-9]{10}$/.test(v);}
 function showTab(id,btn){document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');['teacher','student','dashboard','deleted'].forEach(x=>document.getElementById(x).style.display=x===id?'block':'none');if(id==='dashboard')renderDash();if(id==='deleted')renderDeleted();window.scrollTo({top:0,behavior:'smooth'});}
-
-// ROLL NUMBER LOGIC - 20 + Letter + Serial
 const deptLetter={BIPC:'A',MPC:'B',CSE:'C',MEC:'D',HEC:'E',CEC:'F',MBIPC:'G'};
 function getNextRoll(dept){
 let letter=deptLetter[dept]||'Z';
 let count=students.filter(s=>s.dept===dept).length + delStudents.filter(s=>s.dept===dept).length;
 return '20'+letter+(count+1);
 }
-
 function addTeacher(){
 let aadhar=val('tAadhar'), phone=val('tPhone');
 if(!isValidAadhar(aadhar))return alert('Aadhar must be exactly 12 numbers.');
@@ -179,7 +185,6 @@ list.forEach(t=>{let today=new Date().toISOString().slice(0,10);let status=t.att
 h+=`<tr><td><b>${t.name}</b><br><span class="small">Age: ${t.age}</span></td><td>${t.dept}</td><td>${t.aadhar}</td><td>${t.phone}</td><td>Rs.${t.salary}</td><td>${t.doj}</td><td style="color:green"><b>${t.present}</b></td><td style="color:red"><b>${t.absent}</b></td><td>${status}<br><button class="green" onclick="markTeacher(${t.id},'Present')">Present</button><button class="red" onclick="markTeacher(${t.id},'Absent')">Absent</button>${log}</td><td><button class="red" onclick="deleteTeacher(${t.id})">Delete</button></td></tr>`});
 document.getElementById('teacherList').innerHTML=h+'</table>';
 }
-
 function selectDept(dept,btn){
 currentDept=dept;document.querySelectorAll('.dept-btn').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');renderStudents();
 }
@@ -193,7 +198,6 @@ let s={id:Date.now(),roll:roll,name:val('sName'),father:val('sFather'),mother:va
 if(!s.name)return alert('Enter Full Name');
 students.push(s);save();clearForm(['sName','sFather','sMother','sAadhar','sPhone','sFeesTotal']);showMsg('sMsg',s.name+' Enrolled in '+dept+' with Roll No: '+roll);
 currentDept=dept;renderStudents();
-// Highlight that dept button
 document.querySelectorAll('.dept-btn').forEach(b=>{if(b.innerText===dept)b.classList.add('active');});
 document.getElementById('studentList').scrollIntoView({behavior:'smooth'});
 }
